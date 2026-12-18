@@ -68,7 +68,8 @@ bom-audit-agent/
 ├── docs/                  # 文档
 │   ├── 目标验收表.md
 │   ├── 测试案例说明.md
-│   └── 立项文案.md
+│   ├── 立项文案.md
+│   └── Agent设计.md        # Agent 形态设计 + DSH 移植策略
 └── examples/              # 示例工程/样例数据
 ```
 
@@ -92,6 +93,12 @@ lceda-pro doctor
 ## 测试案例
 
 项目须包含至少 3 个可运行的测试案例，详见 [docs/测试案例说明.md](docs/测试案例说明.md)。
+
+## Agent 形态
+
+项目按 AI Agent 赛道设计，具备"观察→决策→行动→记忆"循环与工具注册表，而非一次性脚本。详见 [docs/Agent设计.md](docs/Agent设计.md)。
+
+未来视完成度与时间，评估是否移植为 DSH（DeepSeek Harness）插件——DSH 是赛事认可的 Agent 平台之一。
 
 ## 开发记录
 
