@@ -75,20 +75,31 @@ bom-audit-agent/
 
 ## 快速开始
 
-> 开发中，先用官方环境验证 CLI 链路。
-
 ### 环境要求
 
-- 嘉立创EDA 专业版桌面客户端 v4.1.70+（推荐 4.1.118+），**半离线模式**
-- Python 3.10+
-- 一个可用的大模型 API（用于风险解释与替代建议）
+- Python 3.10+（核心功能无需 EDA 客户端，直接解析 `.esch2` 明文）
+- 如需通过 CLI 读取工程：嘉立创EDA 专业版桌面客户端 v4.1.70+，**半离线模式**
+- 一个可用的大模型 API（用于后续风险解释与替代建议）
 
-### 验证 CLI 可用
+### 运行审查
 
 ```bash
-lceda-pro doctor
-# 期望：ok:true, connected:true
+python src/main.py path/to/P1.esch2 --md 报告.md --csv 清单.csv
 ```
+
+### 运行全部测试案例
+
+```bash
+python tests/run_all.py
+```
+
+## 当前完成度
+
+- ✅ `.esch2` 源文件解析器（含最终一致性判优、COMPONENT→DEVICE→META 关联）
+- ✅ 确定性规则检查（料号缺失、封装缺失、非 LCSC 供应商、同值多料号）
+- ✅ Markdown 报告 + CSV 输出
+- ✅ 3 个可运行测试案例全部通过
+- ⏳ 待开发：Agent 循环、大模型风险解释与国产替代建议（见 [docs/Agent设计.md](docs/Agent设计.md)）
 
 ## 测试案例
 
