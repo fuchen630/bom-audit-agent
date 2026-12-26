@@ -10,6 +10,7 @@ import test_case_1_parse  # noqa: E402
 import test_case_2_missing  # noqa: E402
 import test_case_3_dup  # noqa: E402
 import test_case_4_agent  # noqa: E402
+import test_case_5_conversational  # noqa: E402
 
 
 def main() -> int:
@@ -18,6 +19,7 @@ def main() -> int:
         ("案例2 缺料缺封装", test_case_2_missing.run),
         ("案例3 同值多料号/非LCSC", test_case_3_dup.run),
         ("案例4 Agent循环与工具注册表", test_case_4_agent.run),
+        ("案例5 对话式Agent意图驱动与多轮记忆", test_case_5_conversational.run),
     ]
     print("=" * 50)
     for name, fn in cases:
@@ -31,7 +33,7 @@ def main() -> int:
             print("\n有测试失败")
             return 1
     print("\n" + "=" * 50)
-    print("✅ 全部 4 个测试案例通过")
+    print("✅ 全部 5 个测试案例通过")
     return 0
 
 

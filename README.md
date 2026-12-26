@@ -1,13 +1,13 @@
-# BOM 可采购性审查助手
+# 嘉立创EDA BOM审查与国产替代助手
 
-> 基于嘉立创EDA CLI 的 BOM 可采购性审查与国产替代建议工具
+> 面向 AI Agent 赛道的对话式 BOM 可采购性审查 Agent
 >
 > **参赛话题：#嘉立创EDA AI生态热身赛**
 > **仓库地址：https://github.com/fuchen630/bom-audit-agent**
 
 ## 一句话介绍
 
-给一个嘉立创EDA 工程（`.eprj3`），自动读出元件清单，检查"能不能直接下单"，用大白话告诉你哪里有坑，并给出国产替代建议。
+一个能听懂你目标的 BOM 审查 Agent：载入嘉立创EDA 工程（`.eprj3`）后，你可以用自然语言连续追问"这块板能不能直接下单""哪些料有断供风险""帮 U1 找国产替代""导出报告"，它自主规划、按需调用工具、带着上下文多轮回答。
 
 ## 立项目标
 
@@ -65,7 +65,14 @@ bom-audit-agent/
 ├── LICENSE                # 开源许可证
 ├── .gitignore
 ├── src/                   # 核心代码
-├── tests/                 # 测试案例（≥3 个可运行）
+│   ├── chat.py            # 对话式 Agent 主入口（意图驱动+多轮）
+│   ├── conversational_agent.py  # 意图识别/自主规划/决策分叉/上下文记忆
+│   ├── agent.py           # 工具注册表 + 观察决策行动记忆循环
+│   ├── ai_advisor.py      # 大模型解释与国产替代建议
+│   ├── esch2_parser.py    # .esch2 源文件解析
+│   ├── checker.py         # 确定性规则检查
+│   └── reporter.py        # 报告输出
+├── tests/                 # 测试案例（5 个可运行）
 ├── docs/                  # 文档
 │   ├── 目标验收表.md
 │   ├── 测试案例说明.md
@@ -82,23 +89,38 @@ bom-audit-agent/
 - 如需通过 CLI 读取工程：嘉立创EDA 专业版桌面客户端 v4.1.70+，**半离线模式**
 - 一个可用的大模型 API（用于后续风险解释与替代建议）
 
-### 运行审查
+### 启动对话式 Agent（主入口）
 
 ```bash
-# 确定性核心模式（无需 API Key）
-python src/main.py path/to/P1.esch2 --md 报告.md --csv 清单.csv
+python src/chat.py path/to/P1.esch2
+# 载入后可连续追问：能不能下单 / 有哪些风险 / 找国产替代 / 导出报告 / 退出
+# 或单次目标：python src/chat.py path/to/P1.esch2 --goal "哪些料要换国产？"
+```
 
-# Agent 模式（观察→决策→行动→记忆循环，含大模型解释与替代建议）
+### 其他入口
+
+```bash
+# Agent 循环模式（观察→决策→行动→记忆）
 python src/main.py path/to/P1.esch2 --agent --auto --md 报告.md --log 决策日志.md
+
+# 确定性核心模式（无需 API Key，输出报告与 CSV）
+python src/main.py path/to/P1.esch2 --md 报告.md --csv 清单.csv
 ```
 
-配置大模型（仅 Agent 模式增强需要，密钥只放环境变量，绝不入库）：
+### 配置大模型（AI Agent 赛道要求至少实测 1 家厂商）
+
+密钥只放环境变量，绝不入库。支持任意 OpenAI 兼容端点，例如腾讯混元 Hy4（腾讯云 TokenHub）：
 
 ```bash
-set DEEPSEEK_API_KEY=sk-xxx        # Windows；也支持 LLM_BASE_URL / LLM_MODEL
+# Windows PowerShell
+$env:LLM_BASE_URL="https://<TokenHub端点>/v1"
+$env:LLM_API_KEY="你的TokenHub密钥"
+$env:LLM_MODEL="hy4-..."          # 以 TokenHub 控制台为准
+
+# 或 DeepSeek：set DEEPSEEK_API_KEY=sk-xxx
 ```
 
-未配置 API Key 时自动降级为本地规则说明，功能仍可完整跑通。
+未配置 API Key 时自动降级为意图→计划映射 + 本地规则，对话式 Agent 形态仍完整可跑。模型名称、版本与实测记录见 `docs/模型验证记录.md`。
 
 ### 运行全部测试案例
 
@@ -111,10 +133,11 @@ python tests/run_all.py
 - ✅ `.esch2` 源文件解析器（含最终一致性判优、COMPONENT→DEVICE→META 关联）
 - ✅ 确定性规则检查（料号缺失、封装缺失、非 LCSC 供应商、同值多料号）
 - ✅ Markdown 报告 + CSV 输出
-- ✅ **Agent 循环**（7 工具注册表 + 观察/决策/行动/记忆 + 人机交互 + 多轮决策日志）
+- ✅ **对话式 Agent**（意图驱动 + 自主规划 + 决策分叉 + 多轮上下文记忆），见 `src/chat.py`
+- ✅ **Agent 循环**（7 工具注册表 + 观察/决策/行动/记忆 + 人机交互 + 决策日志）
 - ✅ 大模型风险解释 + 国产替代建议（OpenAI 兼容 API，本地对照表优先，无 Key 降级）
-- ✅ 4 个可运行测试案例全部通过
-- ⏳ 待开发：演示视频、多模型横向验证、DSH 插件移植评估（见 [docs/Agent设计.md](docs/Agent设计.md)）
+- ✅ 5 个可运行测试案例全部通过
+- ⏳ 待开发：真实模型调用验证（配 Key 后）、演示视频、多模型横向验证、DSH 插件移植评估
 
 ## 测试案例
 
@@ -122,7 +145,7 @@ python tests/run_all.py
 
 ## Agent 形态
 
-项目按 AI Agent 赛道设计，具备"观察→决策→行动→记忆"循环与工具注册表，而非一次性脚本。详见 [docs/Agent设计.md](docs/Agent设计.md)。
+项目按 AI Agent 赛道设计，核心是**对话式 Agent**：用户用自然语言提目标，Agent 识别意图、自主规划工具组合、按问题分叉决策，并带着同一份工程上下文多轮对话，而非一次性脚本。详见 [docs/Agent设计.md](docs/Agent设计.md)。
 
 未来视完成度与时间，评估是否移植为 DSH（DeepSeek Harness）插件——DSH 是赛事认可的 Agent 平台之一。
 
