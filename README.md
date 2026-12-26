@@ -3,6 +3,7 @@
 > 基于嘉立创EDA CLI 的 BOM 可采购性审查与国产替代建议工具
 >
 > **参赛话题：#嘉立创EDA AI生态热身赛**
+> **仓库地址：https://github.com/fuchen630/bom-audit-agent**
 
 ## 一句话介绍
 
