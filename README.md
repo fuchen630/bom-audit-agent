@@ -85,8 +85,20 @@ bom-audit-agent/
 ### 运行审查
 
 ```bash
+# 确定性核心模式（无需 API Key）
 python src/main.py path/to/P1.esch2 --md 报告.md --csv 清单.csv
+
+# Agent 模式（观察→决策→行动→记忆循环，含大模型解释与替代建议）
+python src/main.py path/to/P1.esch2 --agent --auto --md 报告.md --log 决策日志.md
 ```
+
+配置大模型（仅 Agent 模式增强需要，密钥只放环境变量，绝不入库）：
+
+```bash
+set DEEPSEEK_API_KEY=sk-xxx        # Windows；也支持 LLM_BASE_URL / LLM_MODEL
+```
+
+未配置 API Key 时自动降级为本地规则说明，功能仍可完整跑通。
 
 ### 运行全部测试案例
 
@@ -99,8 +111,10 @@ python tests/run_all.py
 - ✅ `.esch2` 源文件解析器（含最终一致性判优、COMPONENT→DEVICE→META 关联）
 - ✅ 确定性规则检查（料号缺失、封装缺失、非 LCSC 供应商、同值多料号）
 - ✅ Markdown 报告 + CSV 输出
-- ✅ 3 个可运行测试案例全部通过
-- ⏳ 待开发：Agent 循环、大模型风险解释与国产替代建议（见 [docs/Agent设计.md](docs/Agent设计.md)）
+- ✅ **Agent 循环**（7 工具注册表 + 观察/决策/行动/记忆 + 人机交互 + 多轮决策日志）
+- ✅ 大模型风险解释 + 国产替代建议（OpenAI 兼容 API，本地对照表优先，无 Key 降级）
+- ✅ 4 个可运行测试案例全部通过
+- ⏳ 待开发：演示视频、多模型横向验证、DSH 插件移植评估（见 [docs/Agent设计.md](docs/Agent设计.md)）
 
 ## 测试案例
 

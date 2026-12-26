@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import test_case_1_parse  # noqa: E402
 import test_case_2_missing  # noqa: E402
 import test_case_3_dup  # noqa: E402
+import test_case_4_agent  # noqa: E402
 
 
 def main() -> int:
@@ -16,6 +17,7 @@ def main() -> int:
         ("案例1 正常工程解析", lambda: test_case_1_parse.run(None)),
         ("案例2 缺料缺封装", test_case_2_missing.run),
         ("案例3 同值多料号/非LCSC", test_case_3_dup.run),
+        ("案例4 Agent循环与工具注册表", test_case_4_agent.run),
     ]
     print("=" * 50)
     for name, fn in cases:
@@ -29,7 +31,7 @@ def main() -> int:
             print("\n有测试失败")
             return 1
     print("\n" + "=" * 50)
-    print("✅ 全部 3 个测试案例通过")
+    print("✅ 全部 4 个测试案例通过")
     return 0
 
 
