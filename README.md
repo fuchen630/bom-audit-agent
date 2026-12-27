@@ -90,7 +90,7 @@ bom-audit-agent/
 │   ├── 测试案例说明.md
 │   ├── 立项文案.md
 │   ├── Agent设计.md        # Agent 形态设计 + DSH 移植策略
-│   ├── 模型验证记录.md      # 腾讯混元 Hy4.1 flash 实测记录
+│   ├── 模型验证记录.md      # 6 家厂商多模型兼容性实测记录
 │   └── 演示视频分镜脚本.md  # 视频录制分镜与操作指引
 └── examples/              # 演示工程（demo_ok / demo_missing）
 ```
@@ -176,7 +176,7 @@ python tests/run_all.py
 
 ## 开发记录
 
-真实、连续的开发记录是本赛事的硬性要求。本仓库的 [commit 历史](https://github.com/fuchen630/bom-audit-agent/commits/main) 即为开发过程证据，以下为对应摘要：
+真实、连续的开发记录是本赛事的硬性要求。本仓库的 [commit 历史](https://github.com/fuchen630/bom-audit-agent/commits/main) 即为完整开发过程证据（共 25 次提交），以下为主要进展摘要：
 
 | 日期 | Commit | 进展 |
 |---|---|---|
@@ -198,7 +198,7 @@ python tests/run_all.py
 | 2026-12-27 | `799d434` | 校正 README 与立项文案事实表述，对齐真实实现 |
 | 2026-12-27 | `bbd10b9` | 强化教学向差异化（`teacher.py`）+ 6 家厂商多模型兼容性实测，测试案例增至 6 个 |
 
-后续开发将持续在此追加，并与 commit 历史保持同步。
+其余为文档与开发记录同步类提交，完整逐条记录见上方 commit 历史链接。后续开发将持续追加。
 
 ## 许可证
 

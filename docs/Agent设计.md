@@ -42,11 +42,11 @@ AI Agent 赛道接受三种形态：**独立 Agent / Agent Skill / Workflow 工�
 
 1. ✅ **工具注册表**：`src/agent.py` 的 `TOOLS` 字典含 7 个工具，Agent 能"选择"调用，而非写死顺序
 2. ✅ **多轮决策日志**：`ReviewAgent.decision_log()` 输出每轮观察/决策/理由/结果（有 API Key 时由大模型决策）
-3. ✅ **人机交互**：`run(auto_confirm=False)` 在发现风险时主动询问用户；演示视频待录
+3. ✅ **人机交互**：`run(auto_confirm=False)` 在发现风险时主动询问用户；对话式入口见 `src/chat.py`（演示视频分镜见 `docs/演示视频分镜脚本.md`）
    - "发现 N 项风险，是否继续生成 AI 解释与替代建议？"
-4. ⏳ **架构图**：README 待补上面的循环图
+4. ✅ **对话式 Agent 形态**：`src/conversational_agent.py` 实现意图驱动、决策分叉与多轮上下文记忆，技术路线图见 README
 
-> 实现状态：轨道 A（自研轻量 Agent）已落地，见 `src/agent.py`；测试案例 4 验证。
+> 实现状态：轨道 A（自研轻量 Agent）已落地，见 `src/agent.py`、`src/conversational_agent.py`；测试案例 4、5、6 验证。
 
 ## 四、双轨策略：自研轻量 Agent vs DSH 插件
 
