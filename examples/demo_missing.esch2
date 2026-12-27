@@ -1,0 +1,10 @@
+{"type":"DOCHEAD","ticket":331}||{"docType":"DEVICE","uuid":"dev-u1"}|
+{"type":"META","ticket":331,"id":"META"}||{"title":"NE555","attributes":{"Supplier Part":"","Supplier":"","Supplier Footprint":"SOP-8-4.0mm","LCSC Part Name":"NE555","Manufacturer Part":"NE555"}}|
+{"type":"DOCHEAD","ticket":341}||{"docType":"DEVICE","uuid":"dev-c1"}|
+{"type":"META","ticket":341,"id":"META"}||{"title":"100nF","attributes":{"Supplier Part":"C14663","Supplier":"LCSC","Supplier Footprint":"","LCSC Part Name":"100nF","Manufacturer Part":"100nF"}}|
+{"type":"COMPONENT","ticket":332,"id":"c-u1"}||{"partId":"NE555.1"}|
+{"type":"ATTR","ticket":332,"id":"a1"}||{"parentId":"c-u1","key":"Device","value":"dev-u1"}|
+{"type":"ATTR","ticket":332,"id":"a2"}||{"parentId":"c-u1","key":"Designator","value":"U1"}|
+{"type":"COMPONENT","ticket":342,"id":"c-c1"}||{"partId":"CAP.1"}|
+{"type":"ATTR","ticket":342,"id":"a3"}||{"parentId":"c-c1","key":"Device","value":"dev-c1"}|
+{"type":"ATTR","ticket":342,"id":"a4"}||{"parentId":"c-c1","key":"Designator","value":"C1"}|

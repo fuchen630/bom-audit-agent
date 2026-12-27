@@ -11,11 +11,13 @@ env/
 !.env.example
 *.key
 
-# 嘉立创EDA 工程运行产物（大文件，不入库）
+# 嘉立创EDA 工程运行产物（大文件，不入库；examples/ 下的演示样例除外）
 *.eprj3/
 *.esch2
 *.epcb2
 *.epan2
+!examples/demo_ok.esch2
+!examples/demo_missing.esch2
 
 # 编辑器/系统
 .vscode/
