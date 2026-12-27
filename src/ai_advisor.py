@@ -81,11 +81,18 @@ class AIAdvisor:
         base_url: str | None = None,
         model: str | None = None,
         timeout: int = 30,
+        offline: bool = False,
     ) -> None:
-        load_dotenv()
-        self.api_key = api_key or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("LLM_API_KEY")
-        self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
-        self.model = model or os.environ.get("LLM_MODEL") or DEFAULT_MODEL
+        if offline:
+            # 显式离线：用于单元测试，不读 .env 也不读环境变量，保证确定性
+            self.api_key = None
+            self.base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
+            self.model = model or DEFAULT_MODEL
+        else:
+            load_dotenv()
+            self.api_key = api_key or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("LLM_API_KEY")
+            self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+            self.model = model or os.environ.get("LLM_MODEL") or DEFAULT_MODEL
         self.timeout = timeout
         self.calls: list[dict[str, Any]] = []  # 记录每次调用，作为可复现证据
 

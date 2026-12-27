@@ -29,7 +29,7 @@ def run() -> bool:
     with tempfile.NamedTemporaryFile("w", suffix=".esch2", encoding="utf-8", delete=False) as f:
         f.write(SAMPLE)
         tmp = f.name
-    ag = ConversationalAgent(AIAdvisor())
+    ag = ConversationalAgent(AIAdvisor(offline=True))
     load_msg = ag.load(tmp)
     Path(tmp).unlink()
 

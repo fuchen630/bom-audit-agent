@@ -34,7 +34,7 @@ def run() -> bool:
         f.write(SAMPLE)
         tmp = f.name
 
-    ag = ReviewAgent(AIAdvisor())
+    ag = ReviewAgent(AIAdvisor(offline=True))
     state = ag.run(tmp, auto_confirm=True)
     log = ag.decision_log()
     report = state.report_md
