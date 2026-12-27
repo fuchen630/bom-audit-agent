@@ -13,6 +13,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any
 
 # 常用器件替代对照表（同参数同封装的国产/立创现货候选，查表优先，零 token）
@@ -35,6 +36,30 @@ DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
 DEFAULT_MODEL = "deepseek-chat"
 
 
+def load_dotenv(path: str | Path | None = None) -> dict[str, str]:
+    """读取项目根目录 .env（项目级隔离，不影响系统环境变量）。
+
+    不覆盖已存在的环境变量，仅补齐未设置的项。格式：KEY=VALUE，忽略 # 注释。
+    """
+    if path is None:
+        path = Path(__file__).resolve().parent.parent / ".env"
+    path = Path(path)
+    result: dict[str, str] = {}
+    if not path.exists():
+        return result
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key, val = key.strip(), val.strip().strip('"').strip("'")
+        if key:
+            result[key] = val
+            if key not in os.environ:  # 环境变量优先
+                os.environ[key] = val
+    return result
+
+
 class AIAdvisor:
     def __init__(
         self,
@@ -43,6 +68,7 @@ class AIAdvisor:
         model: str | None = None,
         timeout: int = 30,
     ) -> None:
+        load_dotenv()
         self.api_key = api_key or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("LLM_API_KEY")
         self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
         self.model = model or os.environ.get("LLM_MODEL") or DEFAULT_MODEL

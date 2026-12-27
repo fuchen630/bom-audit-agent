@@ -109,18 +109,27 @@ python src/main.py path/to/P1.esch2 --md 报告.md --csv 清单.csv
 
 ### 配置大模型（AI Agent 赛道要求至少实测 1 家厂商）
 
-密钥只放环境变量，绝不入库。支持任意 OpenAI 兼容端点，例如腾讯混元 Hy4（腾讯云 TokenHub）：
+**推荐项目级 `.env` 文件**（只对本项目的程序生效，不改系统环境变量、不影响其他项目、不会上传 GitHub）：
 
 ```bash
-# Windows PowerShell
-$env:LLM_BASE_URL="https://<TokenHub端点>/v1"
-$env:LLM_API_KEY="你的TokenHub密钥"
-$env:LLM_MODEL="hy4-..."          # 以 TokenHub 控制台为准
-
-# 或 DeepSeek：set DEEPSEEK_API_KEY=sk-xxx
+copy .env.example .env      # Windows，然后编辑 .env 填入密钥
 ```
 
-未配置 API Key 时自动降级为意图→计划映射 + 本地规则，对话式 Agent 形态仍完整可跑。模型名称、版本与实测记录见 `docs/模型验证记录.md`。
+`.env` 填一行即可用 DeepSeek（注册即送 500 万 token）：
+
+```dotenv
+DEEPSEEK_API_KEY=sk-xxx
+```
+
+若要实测第二家厂商（如腾讯混元 Hy4 via TokenHub，用于兼容性加分），改用：
+
+```dotenv
+LLM_BASE_URL=https://tokenhub.tencentmaas.com/v1
+LLM_MODEL=hy4
+LLM_API_KEY=你的TokenHub密钥
+```
+
+也兼容系统环境变量（优先级：显式入参 > 环境变量 > `.env`）。未配置时自动降级为意图→计划映射 + 本地规则，对话式 Agent 形态仍完整可跑。模型名称、版本与实测记录见 `docs/模型验证记录.md`。
 
 ### 运行全部测试案例
 
