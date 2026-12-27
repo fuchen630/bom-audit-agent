@@ -177,6 +177,7 @@ python tests/run_all.py
 | 2026-12-27 | `b7e42ca` | 收紧 `.env*` 忽略规则，兼容自定义密钥文件名 |
 | 2026-12-27 | `829ef04` | `load_dotenv` 跳过占位符值，避免模板内容误触发 API 调用 |
 | 2026-12-27 | `0d779b1` | 完成腾讯混元 Hy4.1 flash 真实模型验证，新增 `docs/模型验证记录.md` 与 `tests/verify_model.py` |
+| 2026-12-27 | `0db266f` | `AIAdvisor` 新增 offline 开关，保证单元测试确定性不依赖密钥 |
 
 后续开发将持续在此追加，并与 commit 历史保持同步。
 
