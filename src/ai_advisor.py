@@ -39,6 +39,14 @@ DEFAULT_MODEL = "deepseek-chat"
 # 按优先级查找的项目级密钥文件（均被 .gitignore 排除，除 .env.example 模板）
 DOTENV_CANDIDATES = [".env", ".env有密钥版", ".env有密钥版.example"]
 
+# 占位符特征：含这些字样说明尚未填入真实密钥，应跳过
+PLACEHOLDER_MARKERS = ("你的", "xxx", "your_", "填入", "替换为", "placeholder")
+
+
+def _is_placeholder(value: str) -> bool:
+    v = value.strip().lower()
+    return (not v) or any(m in v for m in PLACEHOLDER_MARKERS)
+
 
 def load_dotenv(path: str | Path | None = None) -> dict[str, str]:
     """读取项目根目录的密钥文件（项目级隔离，不影响系统环境变量）。
@@ -59,7 +67,7 @@ def load_dotenv(path: str | Path | None = None) -> dict[str, str]:
             continue
         key, val = line.split("=", 1)
         key, val = key.strip(), val.strip().strip('"').strip("'")
-        if key:
+        if key and not _is_placeholder(val):
             result[key] = val
             if key not in os.environ:  # 环境变量优先
                 os.environ[key] = val
