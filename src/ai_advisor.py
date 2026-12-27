@@ -36,13 +36,19 @@ DEFAULT_BASE_URL = "https://api.deepseek.com/v1"
 DEFAULT_MODEL = "deepseek-chat"
 
 
-def load_dotenv(path: str | Path | None = None) -> dict[str, str]:
-    """读取项目根目录 .env（项目级隔离，不影响系统环境变量）。
+# 按优先级查找的项目级密钥文件（均被 .gitignore 排除，除 .env.example 模板）
+DOTENV_CANDIDATES = [".env", ".env有密钥版", ".env有密钥版.example"]
 
+
+def load_dotenv(path: str | Path | None = None) -> dict[str, str]:
+    """读取项目根目录的密钥文件（项目级隔离，不影响系统环境变量）。
+
+    不传 path 时按 DOTENV_CANDIDATES 顺序取第一个存在的文件。
     不覆盖已存在的环境变量，仅补齐未设置的项。格式：KEY=VALUE，忽略 # 注释。
     """
     if path is None:
-        path = Path(__file__).resolve().parent.parent / ".env"
+        root = Path(__file__).resolve().parent.parent
+        path = next((root / name for name in DOTENV_CANDIDATES if (root / name).exists()), root / ".env")
     path = Path(path)
     result: dict[str, str] = {}
     if not path.exists():
