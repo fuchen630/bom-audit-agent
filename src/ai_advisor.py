@@ -113,20 +113,30 @@ class AIAdvisor:
             ],
             "temperature": 0.2,
         }
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-            method="POST",
-        )
+        def _post(body: dict[str, Any]) -> dict[str, Any]:
+            request = urllib.request.Request(
+                url, data=json.dumps(body).encode("utf-8"),
+                headers={"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(request, timeout=self.timeout) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            data = _post(payload)
         except urllib.error.HTTPError as e:
-            raise RuntimeError(f"模型 API HTTP {e.code}: {e.read().decode('utf-8', 'ignore')[:200]}") from e
+            err_text = e.read().decode("utf-8", "ignore")
+            # 部分厂商（如 Kimi）不接受自定义 temperature，去掉后重试
+            if e.code == 400 and "temperature" in err_text.lower():
+                payload_no_temp = {k: v for k, v in payload.items() if k != "temperature"}
+                try:
+                    data = _post(payload_no_temp)
+                except urllib.error.HTTPError as e2:
+                    raise RuntimeError(f"模型 API HTTP {e2.code}: {e2.read().decode('utf-8', 'ignore')[:200]}") from e2
+                except urllib.error.URLError as e2:
+                    raise RuntimeError(f"模型 API 连接失败: {e2.reason}") from e2
+            else:
+                raise RuntimeError(f"模型 API HTTP {e.code}: {err_text[:200]}") from e
         except urllib.error.URLError as e:
             raise RuntimeError(f"模型 API 连接失败: {e.reason}") from e
 

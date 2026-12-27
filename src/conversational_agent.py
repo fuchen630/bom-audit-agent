@@ -21,6 +21,7 @@ from checker import check, CheckResult, is_real_component
 from ai_advisor import AIAdvisor
 from reporter import to_markdown, to_csv
 from agent import TOOLS
+from teacher import GLOSSARY, SYSTEM_PERSONA, lookup_term, study_tip
 
 
 # 意图 -> 工具计划（决策分叉：不同目标走不同路径，不是固定顺序）
@@ -31,10 +32,12 @@ INTENT_PLANS: dict[str, list[str]] = {
     "alternatives": ["read_bom", "check_supplier", "find_alternative", "export_report"],
     "risk_explain": ["read_bom", "check_supplier", "check_footprint", "check_duplicate", "explain_risk"],
     "export": ["read_bom", "check_supplier", "check_footprint", "check_duplicate", "export_report"],
-    "chat": [],  # 纯追问：直接用记忆回答，不调工具
+    "teach": [],  # 术语科普/选型教学：直接用本地知识库或模型回答，不调检查工具
+    "chat": [],   # 纯追问：直接用记忆回答，不调工具
 }
 
 INTENT_KEYWORDS: dict[str, list[str]] = {
+    "teach": ["什么是", "什么意思", "教我", "科普", "新手", "为什么需要", "怎么选", "区别", "入门", "术语"],
     "alternatives": ["替代", "国产", "换料", "断供", "停产", "找料", "替换"],
     "purchasability": ["下单", "能不能买", "能否采购", "可采购", "现货", "齐不齐", "打样"],
     "risk_explain": ["为什么", "解释", "风险", "问题", "哪里", "怎么修"],
@@ -130,15 +133,27 @@ class ConversationalAgent:
         return " → ".join(executed) if executed else "直接基于记忆回答"
 
     def _answer(self, goal: str, intent: str, executed: str) -> str:
-        """组织回答：有模型时生成自然语言答复，无模型时结构化给出。"""
+        """组织回答：教学向「边查边教」顾问，有模型用模型，无模型用本地知识库。"""
         r = self.check_result
+
+        # 术语科普优先走本地知识库（零 token、稳定、可复现）
+        if intent == "teach":
+            term = lookup_term(goal)
+            if term:
+                return "📖 术语科普：" + term + study_tip(r)
+            if self.advisor.available:
+                try:
+                    return self.advisor._chat(SYSTEM_PERSONA, f"用户问题：{goal}")
+                except RuntimeError:
+                    pass
+            return "这个问题超出内置术语库，可以试着问我「什么是立创编号」「什么是封装」「同值多料号是什么意思」。"
+
         if self.advisor.available:
             context = f"元件数：{r.stats['real_components']}，风险数：{r.stats['issue_count']}\n" if r else ""
             if r and r.issues:
                 context += "风险：" + "；".join(i.message for i in r.issues) + "\n"
-            system = "你是 BOM 审查 Agent，基于已知工程数据用简洁中文回答用户问题，不要编造未给出的料号。"
             try:
-                return self.advisor._chat(system, f"{context}用户：{goal}")
+                return self.advisor._chat(SYSTEM_PERSONA, f"{context}用户：{goal}") + study_tip(r)
             except RuntimeError:
                 pass
 
@@ -155,13 +170,14 @@ class ConversationalAgent:
             return "\n".join(lines) if len(lines) > 1 else "当前没有需要替代的元件。"
         if intent == "purchasability":
             ok = r.stats["issue_count"] == 0
-            return ("✅ 所有元件立创编号与封装齐全，可直接下单。"
-                    if ok else f"⚠️ 暂不建议直接下单：{r.stats['issue_count']} 项风险，"
-                    + "；".join(i.message for i in r.issues))
+            ans = ("✅ 所有元件立创编号与封装齐全，可直接下单。"
+                   if ok else f"⚠️ 暂不建议直接下单：{r.stats['issue_count']} 项风险，"
+                   + "；".join(i.message for i in r.issues))
+            return ans + study_tip(r)
         if intent == "risk_explain":
             if not r.issues:
-                return "当前未检出风险。"
-            return "\n".join(f"- {self.advisor.explain_issue(i.message)}" for i in r.issues)
+                return "当前未检出风险。" + study_tip(r)
+            return "\n".join(f"- {self.advisor.explain_issue(i.message)}" for i in r.issues) + study_tip(r)
         if intent == "export":
             return f"报告已生成（{len(self.report_md)} 字符），含参赛话题 #嘉立创EDA AI生态热身赛。"
         # full_audit / chat
@@ -169,7 +185,7 @@ class ConversationalAgent:
         summary += [f"- [{i.severity}] {i.message}" for i in r.issues]
         if not r.issues:
             summary.append("✅ 无明显可采购性风险。")
-        return "\n".join(summary)
+        return "\n".join(summary) + study_tip(r)
 
     def ask(self, goal: str) -> str:
         """一次对话：理解意图 → 自主规划 → 调用工具 → 回答，并记入记忆。"""
