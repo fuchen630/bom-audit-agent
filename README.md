@@ -77,8 +77,10 @@ bom-audit-agent/
 │   ├── 目标验收表.md
 │   ├── 测试案例说明.md
 │   ├── 立项文案.md
-│   └── Agent设计.md        # Agent 形态设计 + DSH 移植策略
-└── examples/              # 示例工程/样例数据
+│   ├── Agent设计.md        # Agent 形态设计 + DSH 移植策略
+│   ├── 模型验证记录.md      # 腾讯混元 Hy4.1 flash 实测记录
+│   └── 演示视频分镜脚本.md  # 视频录制分镜与操作指引
+└── examples/              # 演示工程（demo_ok / demo_missing）
 ```
 
 ## 快速开始
